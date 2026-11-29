@@ -294,6 +294,35 @@ void draw_shape_in_cell(struct Shape *shape, float board_size, int column, int r
     draw_shape(shape, origin_x, origin_y, scale);
 }
 
+void draw_line(float x1, float y1, float x2, float y2)
+{
+    char buffer[100];
+
+    sprintf(buffer, "G0 X%.3f Y%.3f\n", x1, y1);
+    SendCommands(buffer);
+
+    sprintf(buffer, "S1000\n");
+    SendCommands(buffer);
+
+    sprintf(buffer, "G1 X%.3f Y%.3f\n", x2, y2);
+    SendCommands(buffer);
+
+    sprintf(buffer, "S0\n");
+    SendCommands(buffer);
+}
+
+void draw_grid(float board_size)
+{
+    float cell_size = board_size / 3;
+
+    for (int i = 1; i <= 2; i++) {
+        float offset = i * cell_size;
+
+        draw_line(0, -offset, board_size, -offset);
+        draw_line(offset, 0, offset, -board_size);
+    }
+}
+
 int main()
 {
     char buffer[100];
@@ -312,7 +341,7 @@ int main()
     }
     printf("Total stroke points: %d\n", total_points);
 
-        char shape_name[] = "STAR";
+        char shape_name[] = "CROSS";
     struct Shape *selected_shape = NULL;
 
     for (int i = 0; i < library.shape_count && selected_shape == NULL; i++) {
@@ -364,7 +393,9 @@ int main()
 
     // These are sample commands to draw out some information 
     // This is the section that you will replace with your own code
-    draw_shape_in_cell(selected_shape, 60, 2, 2);
+    float board_size = 60;
+    draw_grid(board_size);
+    draw_shape_in_cell(selected_shape, board_size, 2, 2);
         
     sprintf(buffer, "G0 X0 Y0\n");
     SendCommands(buffer);
