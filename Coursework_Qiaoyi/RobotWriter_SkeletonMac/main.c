@@ -323,6 +323,143 @@ void draw_grid(float board_size)
     }
 }
 
+int finish_input_line(void)
+{
+    int valid = 1;
+    int ch = getchar();
+
+    while (ch != '\n' && ch != EOF) {
+        if (ch != ' ' && ch != '\t' && ch != '\r') {
+            valid = 0;
+        }
+        ch = getchar();
+    }
+
+    return valid;
+}
+
+int read_board_size(float *board_size)
+{
+    while (1) {
+        printf("Enter board size in mm (30 < size < 100): ");
+        int result = scanf("%f", board_size);
+
+        if (result == EOF) {
+            return 1;
+        }
+
+        int valid = finish_input_line();
+        if (result == 1 && valid && *board_size > 30 && *board_size < 100) {
+            return 0;
+        }
+
+        printf("Enter a Number greater than 30 and less than 100.\n");
+    }
+}
+
+struct Shape *choose_shape(struct ShapeLibrary *library, int player,struct Shape *other_shape)
+
+{
+    char name[65];
+
+    while (1) {
+        printf("Player %d, enter a shape name: ", player);
+        if (fgets(name, sizeof(name), stdin) == NULL) {
+            return NULL;
+        }
+
+        int i = 0;
+        while (name[i] != '\n' && name[i] != '\0') {
+            i++;
+        }
+
+        if (name[i] == '\0') {
+            finish_input_line();
+            printf("Enter one shape name from the list.\n");
+            continue;
+        }
+
+        name[i] = '\0';
+        struct Shape *shape = NULL;
+
+        for (int j = 0; j < library->shape_count; j++) {
+            if (strcmp(library->shapes[j].name, name) == 0) {
+                shape = &library->shapes[j];
+                break;
+            }
+        }
+
+        if (shape == NULL) {
+            printf("Shape not found. Use the name shown in the list.\n");
+        } else if (shape == other_shape) {
+            printf("That shape is already taken. Choose a different one.\n");
+        } else {
+            return shape;
+        }
+    }
+}
+
+int read_coordinate(char prompt[])
+{
+    while (1) {
+        printf("%s", prompt);
+        int ch = getchar();
+
+        while (ch == ' ' || ch == '\t') {
+            ch = getchar();
+        }
+
+        if (ch == EOF) {
+            return 0;
+        }
+
+        if (ch != '\n') {
+            int valid = finish_input_line();
+            if (valid && ch >= '1' && ch <= '3') {
+                return ch - '0';
+            }
+        }
+
+        printf("Enter 1, 2 or 3.\n");
+    }
+}
+
+//win or lose line drawing function, returns 1 if a winning line is drawn, otherwise returns 0
+int draw_winning_line(int board[3][3], int player, float board_size)
+{
+    float cell = board_size / 3;
+
+    for (int i = 0; i < 3; i++) {
+        if (board[i][0] == player && board[i][1] == player &&
+            board[i][2] == player) {
+            float y = -board_size + (i + 0.5f) * cell;
+            draw_line(0, y, board_size, y);
+            return 1;
+        }
+
+        if (board[0][i] == player && board[1][i] == player &&
+            board[2][i] == player) {
+            float x = (i + 0.5f) * cell;
+            draw_line(x, -board_size, x, 0);
+            return 1;
+        }
+    }
+
+    if (board[0][0] == player && board[1][1] == player &&
+        board[2][2] == player) {
+        draw_line(0, -board_size, board_size, 0);
+        return 1;
+    }
+
+    if (board[0][2] == player && board[1][1] == player &&
+        board[2][0] == player) {
+        draw_line(board_size, -board_size, 0, 0);
+        return 1;
+    }
+
+    return 0;
+}
+
 int main()
 {
     char buffer[100];
@@ -341,17 +478,26 @@ int main()
     }
     printf("Total stroke points: %d\n", total_points);
 
-        char shape_name[] = "CROSS";
-    struct Shape *selected_shape = NULL;
-
-    for (int i = 0; i < library.shape_count && selected_shape == NULL; i++) {
-        if (strcmp(library.shapes[i].name, shape_name) == 0) {
-            selected_shape = &library.shapes[i];
-        }
+            if (library.shape_count < 2) {
+        printf("At least two shapes are required.\n");
+        free_shapes(&library);
+        return 1;
     }
 
-    if (selected_shape == NULL) {
-        printf("%s was not found in test.txt\n", shape_name);
+    float board_size;
+    if (read_board_size(&board_size) != 0) {
+        free_shapes(&library);
+        return 1;
+    }
+
+    struct Shape *player1 = choose_shape(&library, 1, NULL);
+    if (player1 == NULL) {
+        free_shapes(&library);
+        return 1;
+    }
+
+    struct Shape *player2 = choose_shape(&library, 2, player1);
+    if (player2 == NULL) {
         free_shapes(&library);
         return 1;
     }
@@ -393,9 +539,54 @@ int main()
 
     // These are sample commands to draw out some information 
     // This is the section that you will replace with your own code
-    float board_size = 60;
     draw_grid(board_size);
-    draw_shape_in_cell(selected_shape, board_size, 2, 2);
+    int board[3][3] = {0};
+    int player = 1;
+    int moves = 0;
+
+    while (moves < 9) {
+        printf("\nPlayer %d\n", player);
+
+        int column = read_coordinate("Column (1-3): ");
+        if (column == 0) {
+            break;
+        }
+
+        int row = read_coordinate("Row (1-3): ");
+        if (row == 0) {
+            break;
+        }
+
+        if (board[row - 1][column - 1] != 0) {
+            printf("That cell is occupied. Choose another cell.\n");
+            continue;
+        }
+
+        if (player == 1) {
+            draw_shape_in_cell(player1, board_size, column, row);
+        } else {
+            draw_shape_in_cell(player2, board_size, column, row);
+        }
+
+                board[row - 1][column - 1] = player;
+        moves++;
+
+        if (draw_winning_line(board, player, board_size)) {
+            printf("Player %d wins!\n", player);
+            break;
+        }
+
+        if (moves == 9) {
+            printf("The game is a draw.\n");
+            break;
+        }
+
+        if (player == 1) {
+            player = 2;
+        } else {
+            player = 1;
+        }
+    }
         
     sprintf(buffer, "G0 X0 Y0\n");
     SendCommands(buffer);

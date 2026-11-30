@@ -1,4 +1,4 @@
-NumShapes 5
+NumShapes 6
 SQUARE 4
 16 0 1
 16 16 1
@@ -41,3 +41,9 @@ CROSS 14
 5 5 1
 5 0 1
 0 0 0
+CUSTOM_SHAPE 5
+0 16 0
+8 8 1
+16 16 1
+8 8 0
+8 0 1
