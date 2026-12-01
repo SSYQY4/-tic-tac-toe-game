@@ -294,6 +294,7 @@ void draw_shape_in_cell(struct Shape *shape, float board_size, int column, int r
     draw_shape(shape, origin_x, origin_y, scale);
 }
 
+//x1,y1 is the starting point, x2,y2 is the ending point of the line
 void draw_line(float x1, float y1, float x2, float y2)
 {
     char buffer[100];
@@ -311,6 +312,7 @@ void draw_line(float x1, float y1, float x2, float y2)
     SendCommands(buffer);
 }
 
+// Function to draw the grid lines 
 void draw_grid(float board_size)
 {
     float cell_size = board_size / 3;
