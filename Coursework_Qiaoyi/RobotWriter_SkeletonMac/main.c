@@ -317,7 +317,6 @@ void draw_grid(float board_size)
 
     for (int i = 1; i <= 2; i++) {
         float offset = i * cell_size;
-
         draw_line(0, -offset, board_size, -offset);
         draw_line(offset, 0, offset, -board_size);
     }
@@ -327,7 +326,6 @@ int finish_input_line(void)
 {
     int valid = 1;
     int ch = getchar();
-
     while (ch != '\n' && ch != EOF) {
         if (ch != ' ' && ch != '\t' && ch != '\r') {
             valid = 0;
@@ -352,7 +350,6 @@ int read_board_size(float *board_size)
         if (result == 1 && valid && *board_size > 30 && *board_size < 100) {
             return 0;
         }
-
         printf("Enter a Number greater than 30 and less than 100.\n");
     }
 }
@@ -370,7 +367,7 @@ struct Shape *choose_shape(struct ShapeLibrary *library, int player,struct Shape
 
         int i = 0;
         while (name[i] != '\n' && name[i] != '\0') {
-            i++;
+               i++;
         }
 
         if (name[i] == '\0') {
@@ -464,7 +461,7 @@ int main()
 {
     char buffer[100];
 
-        struct ShapeLibrary library;
+    struct ShapeLibrary library;
     if (load_shapes("test.txt", &library) != 0) {
         return 1;
     }
@@ -478,7 +475,7 @@ int main()
     }
     printf("Total stroke points: %d\n", total_points);
 
-            if (library.shape_count < 2) {
+    if (library.shape_count < 2) {
         printf("At least two shapes are required.\n");
         free_shapes(&library);
         return 1;
@@ -569,7 +566,7 @@ int main()
         }
 
                 board[row - 1][column - 1] = player;
-        moves++;
+                moves++;
 
         if (draw_winning_line(board, player, board_size)) {
             printf("Player %d wins!\n", player);
@@ -583,7 +580,8 @@ int main()
 
         if (player == 1) {
             player = 2;
-        } else {
+        } 
+        else {
             player = 1;
         }
     }
